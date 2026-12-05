@@ -1,12 +1,17 @@
 /* Copyright (c) 2018-2026 Voxgig and other contributors, MIT License */
 'use strict'
 
+const { test, afterEach } = require('node:test')
+const assert = require('node:assert/strict')
+
 const Net = require('node:net')
 
 const Seneca = require('seneca')
 const WebSocket = require('ws')
 
-const DebugPlugin = require('../src/debug')
+// The built plugin: src/debug.ts loads the web server module by its path
+// relative to dist/.
+const DebugPlugin = require('../dist/debug')
 
 // Port 0 lets the operating system choose free ports, so that test runs in
 // parallel do not clash. Set SENECA_DEBUG_TEST_EXPRESS_PORT and
@@ -46,15 +51,15 @@ test('happy', async () => {
     })
 
   const out = await si.post('b:1,y:3')
-  expect(out).toEqual({ x: 2, y: 3 })
+  assert.deepEqual(out, { x: 2, y: 3 })
 
-  await expect(si.post('c:1')).rejects.toThrow('C1')
+  await assert.rejects(si.post('c:1'), { message: /C1/ })
 
   // The default debug store recorded the messages.
   const { msgmapdata } = shared(si).debugDataStores[0].debugDataStore.get()
   const patterns = Object.values(msgmapdata).map((m) => m.data.meta.pattern)
-  expect(patterns).toContain('b:1')
-  expect(patterns).toContain('a:1')
+  assert.ok(patterns.includes('b:1'))
+  assert.ok(patterns.includes('a:1'))
 
   await si.close()
 })
@@ -67,24 +72,24 @@ test('web', async () => {
   const base = 'http://127.0.0.1:' + expressApp.address().port
 
   const config = await (await fetch(base + '/config')).json()
-  expect(config).toEqual({ port: WS_PORT, expressPort: EXPRESS_PORT })
+  assert.deepEqual(config, { port: WS_PORT, expressPort: EXPRESS_PORT })
 
-  expect(shared(si).active).toEqual(true)
+  assert.equal(shared(si).active, true)
   let res = await fetch(base + '/toggle?active=false', { method: 'POST' })
-  expect(await res.json()).toEqual({ ok: true })
-  expect(shared(si).active).toEqual(false)
+  assert.deepEqual(await res.json(), { ok: true })
+  assert.equal(shared(si).active, false)
 
   res = await fetch(base + '/toggle?active=true', { method: 'POST' })
-  expect(await res.json()).toEqual({ ok: true })
-  expect(shared(si).active).toEqual(true)
+  assert.deepEqual(await res.json(), { ok: true })
+  assert.equal(shared(si).active, true)
 
-  expect(wsServer.address().port).toBeGreaterThan(0)
+  assert.ok(wsServer.address().port > 0)
 
   await si.close()
 
   // seneca.close() closes the web and WebSocket servers.
-  expect(expressApp.listening).toEqual(false)
-  expect(wsServer.address()).toEqual(null)
+  assert.equal(expressApp.listening, false)
+  assert.equal(wsServer.address(), null)
 })
 
 test('debug-store', async () => {
@@ -92,9 +97,9 @@ test('debug-store', async () => {
   await si.ready()
 
   const created = await si.post('sys:debug,cmd:create_debug_store')
-  expect(created.success).toEqual(true)
-  expect(typeof created.id).toEqual('string')
-  expect(shared(si).debugDataStores.length).toEqual(2)
+  assert.equal(created.success, true)
+  assert.equal(typeof created.id, 'string')
+  assert.equal(shared(si).debugDataStores.length, 2)
 
   si.message('d:1', async function (msg) {
     return { d: 1 }
@@ -104,20 +109,22 @@ test('debug-store', async () => {
   const destroyed = await si.post('sys:debug,cmd:destroy_debug_store', {
     id: created.id,
   })
-  expect(destroyed.success).toEqual(true)
+  assert.equal(destroyed.success, true)
   const patterns = Object.values(destroyed.msgmapdata).map(
     (m) => m.data.meta.pattern
   )
-  expect(patterns).toContain('d:1')
-  expect(shared(si).debugDataStores.length).toEqual(1)
+  assert.ok(patterns.includes('d:1'))
+  assert.equal(shared(si).debugDataStores.length, 1)
 
-  expect(
-    (await si.post('sys:debug,cmd:destroy_debug_store')).success
-  ).toEqual(false)
-  expect(
+  assert.equal(
+    (await si.post('sys:debug,cmd:destroy_debug_store')).success,
+    false
+  )
+  assert.equal(
     (await si.post('sys:debug,cmd:destroy_debug_store,id:not-a-store'))
-      .success
-  ).toEqual(false)
+      .success,
+    false
+  )
 
   await si.close()
 })
@@ -149,7 +156,7 @@ test('close-connections', async () => {
 
   try {
     await clientOpen
-    expect(wsServer.clients.size).toEqual(1)
+    assert.equal(wsServer.clients.size, 1)
 
     await socketOpen
     socket.write(
@@ -164,10 +171,10 @@ test('close-connections', async () => {
 
     await si.close()
 
-    expect(closed.sort()).toEqual(['express', 'ws'])
-    expect(wsServer.clients.size).toEqual(0)
-    expect(await within(clientClosed, 1000)).toEqual(true)
-    expect(await within(socketClosed, 1000)).toEqual(true)
+    assert.deepEqual(closed.sort(), ['express', 'ws'])
+    assert.equal(wsServer.clients.size, 0)
+    assert.equal(await within(clientClosed, 1000), true)
+    assert.equal(await within(socketClosed, 1000), true)
   } finally {
     client.terminate()
     socket.destroy()
@@ -196,11 +203,11 @@ test('flame', async () => {
   await si.ready()
 
   await si.post('sys:debug,area:trace,active:false')
-  expect(shared(si).active).toEqual(false)
+  assert.equal(shared(si).active, false)
   await si.post('sys:debug,area:trace,active:true')
-  expect(shared(si).active).toEqual(true)
+  assert.equal(shared(si).active, true)
 
-  expect(capture).toEqual([false, true])
+  assert.deepEqual(capture, [false, true])
 
   // Without option flame, sys:flame is not called.
   const si0 = track(Seneca({ legacy: false }))
@@ -217,7 +224,7 @@ test('flame', async () => {
     })
   await si0.ready()
   await si0.post('sys:debug,area:trace,active:false')
-  expect(capture).toEqual([false, true])
+  assert.deepEqual(capture, [false, true])
 
   await si.close()
   await si0.close()

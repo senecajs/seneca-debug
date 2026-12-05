@@ -31,9 +31,20 @@ history.
   warns about the `main` field of the front end's `web/package.json`
   (DEP0128).
 * `repository` points at `senecajs/seneca-debug` (was `voxgig`).
-* The tests use jest's `expect` and no longer load `seneca-promisify`,
-  `seneca-joi`, `lab`, `code` or `seneca-plugin-validator` (D4). They
-  listen on ports that the operating system picks (port 0), so parallel
-  runs do not clash, and cover the web endpoints `/config` and `/toggle`,
-  the debug stores, closing, and the `sys:flame,capture:<bool>` message
-  sent to `@seneca/flame`.
+* The tests use `node:test` and `node:assert/strict` (see below), and no
+  longer load `seneca-promisify`, `seneca-joi`, `lab`, `code` or
+  `seneca-plugin-validator` (D4). They listen on ports that the operating
+  system picks (port 0), so parallel runs do not clash, and cover the web
+  endpoints `/config` and `/toggle`, the debug stores, closing, and the
+  `sys:flame,capture:<bool>` message sent to `@seneca/flame`.
+* Tests run on the Node.js test runner (`node:test`) with
+  `node:assert/strict` instead of jest 29 and ts-jest. The test file is
+  JavaScript and now loads the built plugin from `dist/`, since
+  `src/debug.ts` loads the web server module by its path relative to
+  `dist/`: build first. The 5 tests are the same. `toEqual` is `equal` or
+  `deepEqual`, `toContain` on an array is `includes`, `toBeGreaterThan` is
+  `ok`, and `.rejects.toThrow` is `assert.rejects` with a message pattern.
+  `npm test` prints a coverage report of `src/` through the source maps of
+  `dist/`, with no threshold. jest, `@types/jest`, ts-jest and
+  `jest.config.js` are removed. The repository has an `.nvmrc` that selects
+  Node.js 24.
