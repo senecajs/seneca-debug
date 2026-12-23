@@ -3,8 +3,7 @@
 [Seneca](senecajs.org) plugin for debugging Seneca-based systems.
 
 [![Npm][badgenpm]][npm]
-[![Travis][badgetravis]][travis]
-[![Coveralls][badgecoveralls]][coveralls]
+[![build][badgebuild]][build]
 
 | ![Voxgig](https://www.voxgig.com/res/img/vgt01r.png) | This open source module is sponsored and supported by [Voxgig](https://www.voxgig.com). |
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -27,9 +26,7 @@ npm install seneca@^4 @seneca/debug
 
 ## Implementations
 
-[badgecoveralls]: https://coveralls.io/repos/voxgig/seneca-debug/badge.svg?branch=master&service=github
+[badgebuild]: https://github.com/senecajs/seneca-debug/actions/workflows/build.yml/badge.svg
 [badgenpm]: https://badge.fury.io/js/@seneca%2Fdebug.svg
-[badgetravis]: https://travis-ci.org/voxgig/seneca-debug.svg?branch=master
-[coveralls]: https://coveralls.io/github/voxgig/seneca-debug?branch=master
+[build]: https://github.com/senecajs/seneca-debug/actions/workflows/build.yml
 [npm]: https://www.npmjs.com/package/@seneca/debug
-[travis]: https://travis-ci.org/voxgig/seneca-debug?branch=master
