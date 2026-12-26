@@ -26,7 +26,8 @@ history.
   connected debug UI, and resolves once both servers have closed. 2.1.0
   left them open, so the servers stayed up and kept the process running.
 * The runtime dependencies `@seneca/repl` (unused) and `typescript` (needed
-  only to build) are removed.
+  only to build) are removed. So is `uuid`: connection ids come from
+  `crypto.randomUUID` of Node.js.
 * The web server module is loaded by its file name, so Node.js no longer
   warns about the `main` field of the front end's `web/package.json`
   (DEP0128).

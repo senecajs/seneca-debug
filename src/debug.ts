@@ -1,6 +1,6 @@
 import Stringify from 'json-stringify-safe'
 import { SenecaSharedInstance } from './types'
-import { v4 as uuidv4 } from 'uuid'
+import { randomUUID } from 'node:crypto'
 import DebugDataStore from './DebugDataStore'
 // The file itself: web/package.json describes the browser front end only.
 const { bootWebServers } = require('../web/index.js')
@@ -356,7 +356,7 @@ function debug(this: any, options: any) {
     'sys:debug,cmd:create_debug_store',
     function createDebugStore(this: any, msg: any, reply: any) {
       const debugDataStore = new DebugDataStore()
-      const id = uuidv4()
+      const id = randomUUID()
       ;(seneca.shared as SenecaSharedInstance).debugDataStores.push({
         id,
         active: true,
