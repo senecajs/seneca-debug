@@ -4,7 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const json_stringify_safe_1 = __importDefault(require("json-stringify-safe"));
-const uuid_1 = require("uuid");
+const node_crypto_1 = require("node:crypto");
 const DebugDataStore_1 = __importDefault(require("./DebugDataStore"));
 // The file itself: web/package.json describes the browser front end only.
 const { bootWebServers } = require('../web/index.js');
@@ -309,7 +309,7 @@ function debug(options) {
     });
     this.add('sys:debug,cmd:create_debug_store', function createDebugStore(msg, reply) {
         const debugDataStore = new DebugDataStore_1.default();
-        const id = (0, uuid_1.v4)();
+        const id = (0, node_crypto_1.randomUUID)();
         seneca.shared.debugDataStores.push({
             id,
             active: true,
